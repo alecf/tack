@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "files": { "includes": ["**", "!bun.lock", "!worker-configuration.d.ts"] },
   "formatter": { "indentStyle": "space" },
   "linter": { "enabled": true, "rules": { "preset": "recommended" } },

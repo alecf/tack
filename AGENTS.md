@@ -28,15 +28,15 @@ force `--bun` on Wrangler. The test script uses `bun --bun vitest run`.
 
 ## Files and invariants
 
-* `src/worker.ts`: routing, bearer API,
+- `src/worker.ts`: routing, bearer API,
   Access JWT verification, R2 storage, and expiry cleanup.
-* `src/instructions.md`: curl-readable
+- `src/instructions.md`: curl-readable
   instructions served at the public root.
-* `wrangler.jsonc`: `public` / `tack`
+- `wrangler.jsonc`: `public` / `tack`
   and `private` / `tack-private` share the non-public `tack` R2 bucket.
-* `README.md`: deployment/Access setup,
+- `README.md`: deployment/Access setup,
   API contract, and security decisions.
-* `package.json`: existing commands and
+- `package.json`: existing commands and
   dependency constraints; tests use Vitest 5 with `@cloudflare/vitest-plugin`
   and its Workers pool. Keep their versions compatible.
 
