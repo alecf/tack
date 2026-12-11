@@ -290,7 +290,8 @@ persisted; workflow permissions are read-only.
 
 Before enabling automated deployment, complete the manual setup above and add
 GitHub repository secrets `CLOUDFLARE_API_TOKEN` (least-privilege Workers deploy
-and R2 access for this account) and `CLOUDFLARE_ACCOUNT_ID`. `TACK_TOKEN` stays a
-Cloudflare worker secret; CI does not need it. Keep the configured base URLs
+and R2 access for this account) and `CLOUDFLARE_ACCOUNT_ID`; the deploy job
+fails before installing dependencies or deploying when either is unset.
+`TACK_TOKEN` stays a Cloudflare worker secret; CI does not need it. Keep the configured base URLs
 and Access vars in the Wrangler environments. Neither workflow creates the R2
 bucket, configures Access policies, or provisions the upload secret.
