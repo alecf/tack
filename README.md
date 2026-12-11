@@ -295,3 +295,9 @@ fails before installing dependencies or deploying when either is unset.
 `TACK_TOKEN` stays a Cloudflare worker secret; CI does not need it. Keep the configured base URLs
 and Access vars in the Wrangler environments. Neither workflow creates the R2
 bucket, configures Access policies, or provisions the upload secret.
+
+Dependabot (`.github/dependabot.yml`) opens weekly update PRs for the Bun
+dependencies and GitHub Actions, grouping minor and patch updates and waiting
+7 days after each release. Vitest and `@cloudflare/vitest-plugin` always update
+together in one PR. A merged update PR deploys like any other push to `main`,
+so review `wrangler` and `jose` updates as production changes.
