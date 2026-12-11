@@ -5,10 +5,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",
-    "@cloudflare/vitest-plugin": "^1.4.3",
+    "@cloudflare/vitest-plugin": "^1.10.3",
     "@cloudflare/workers-types": "^5.20261015.1",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.5",
+    "vitest": "^5.1.2",
     "wrangler": "^4.151.0"
   },
   "private": true,
