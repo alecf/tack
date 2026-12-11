@@ -8,10 +8,10 @@ and a bearer-authenticated JSON API manages both kinds of boards.
 
 Two Cloudflare Workers share one **non-public R2 bucket**:
 
-| Wrangler environment | Worker | Purpose |
-| --- | --- | --- |
-| `public` | `tack` | Instructions, management API, public `/b/<id>/…` files, expiry cron |
-| `private` | `tack-private` | Access-protected `/p/<id>/…` files only |
+| Wrangler environment | Worker         | Purpose                                                             |
+| -------------------- | -------------- | ------------------------------------------------------------------- |
+| `public`             | `tack`         | Instructions, management API, public `/b/<id>/…` files, expiry cron |
+| `private`            | `tack-private` | Access-protected `/p/<id>/…` files only                             |
 
 Private files are never served by the public worker. The private worker has no
 management API. Public URLs are unlisted, **not secret or access-controlled**.
@@ -132,12 +132,12 @@ application's Allow policy. They authenticate with OTP; never give them
 
 ### URL configuration and later custom domains
 
-| Setting | Where | Behavior |
-| --- | --- | --- |
-| `TACK_TOKEN` | Public worker secret | Required for every management API request |
-| `PRIVATE_BASE` | Public worker vars | Required to create private boards and generate their URLs; use the private worker's HTTPS origin |
-| `PUBLIC_BASE` | Public worker vars, optional | Overrides the origin for public board URLs; otherwise uses the incoming request's origin |
-| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Private worker vars | Required for private JWT validation |
+| Setting                            | Where                        | Behavior                                                                                         |
+| ---------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `TACK_TOKEN`                       | Public worker secret         | Required for every management API request                                                        |
+| `PRIVATE_BASE`                     | Public worker vars           | Required to create private boards and generate their URLs; use the private worker's HTTPS origin |
+| `PUBLIC_BASE`                      | Public worker vars, optional | Overrides the origin for public board URLs; otherwise uses the incoming request's origin         |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Private worker vars          | Required for private JWT validation                                                              |
 
 Use origins, not path prefixes; generated URLs use the configured URL's origin.
 Without `PRIVATE_BASE`, private board creation returns 503 without creating
@@ -177,13 +177,13 @@ not accepted. API success bodies are JSON;
 validation/authentication exceptions return JSON `{"error":"…"}`. Unmatched
 routes and missing resources return plain-text 404 responses.
 
-| Method and route | Result |
-| --- | --- |
-| `POST /api/boards` | JSON object with required `visibility: "public" \| "private"`, optional `label` and `expires`; returns board metadata and URL (201) |
-| `GET /api/boards` | JSON array of both kinds of boards with metadata, URL, `fileCount`, and `totalBytes`; may include expired boards awaiting cleanup |
-| `PUT /api/boards/<id>/<path>` | Raw file body, not multipart; creates or overwrites a file and returns `{"url":"…"}` |
-| `DELETE /api/boards/<id>/<path>` | Deletes that file; returns `{"deleted":true}` |
-| `DELETE /api/boards/<id>` | Irreversibly purges every file and board metadata; returns `{"deleted":true}` |
+| Method and route                 | Result                                                                                                                              |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/boards`               | JSON object with required `visibility: "public" \| "private"`, optional `label` and `expires`; returns board metadata and URL (201) |
+| `GET /api/boards`                | JSON array of both kinds of boards with metadata, URL, `fileCount`, and `totalBytes`; may include expired boards awaiting cleanup   |
+| `PUT /api/boards/<id>/<path>`    | Raw file body, not multipart; creates or overwrites a file and returns `{"url":"…"}`                                                |
+| `DELETE /api/boards/<id>/<path>` | Deletes that file; returns `{"deleted":true}`                                                                                       |
+| `DELETE /api/boards/<id>`        | Irreversibly purges every file and board metadata; returns `{"deleted":true}`                                                       |
 
 Send `Content-Type: application/json` for board creation. Visibility is explicit
 and cannot be changed after creation. Labels default to empty and may contain
@@ -193,24 +193,24 @@ root or a subdirectory) serves that directory's `index.html`, and a bare board
 URL without its trailing slash redirects to it. Files support GET and HEAD,
 ETag revalidation (304), and single byte ranges (206), so video plays in Safari.
 
-* Maximum file size: **25 MiB** (26,214,400 bytes), enforced while reading the
+- Maximum file size: **25 MiB** (26,214,400 bytes), enforced while reading the
   body, including when Content-Length is absent; oversized uploads return 413.
-* Paths: 1–200 ASCII characters from `A-Z a-z 0-9 . _ / -`. No `..`, empty
+- Paths: 1–200 ASCII characters from `A-Z a-z 0-9 . _ / -`. No `..`, empty
   segments, dot-prefixed segments, leading slash, or trailing slash. Paths are
   literal: no percent-decoding or encoded-path aliases.
-* Extensions are case-insensitive and determine Content-Type, not the
+- Extensions are case-insensitive and determine Content-Type, not the
   uploader's header. Allowed: `png jpg jpeg gif webp avif svg html css js mjs
   json txt md pdf mp4 webm woff2 map`. Unsupported extensions return 415.
-* Expiry options: `30d` = 30 days, `6m` = 183 days, `1y` = 365 days
+- Expiry options: `30d` = 30 days, `6m` = 183 days, `1y` = 365 days
   (**default**), or `never`. Expiry is fixed when the board is created;
   overwriting a file does not extend it.
-* Expired file reads and uploads return **404 immediately** at the worker.
+- Expired file reads and uploads return **404 immediately** at the worker.
   Public content already cached by clients can remain visible until its
   one-hour cache lifetime ends.
-* The public worker's daily **03:00 UTC** cron physically purges expired
+- The public worker's daily **03:00 UTC** cron physically purges expired
   boards. Purges paginate through R2 and delete batches of **at most 1,000
   keys**, deleting metadata last so failed cleanup can be retried.
-* There are **no multiwriter/transaction guarantees**. The owner must serialize
+- There are **no multiwriter/transaction guarantees**. The owner must serialize
   writes versus board purges, including scheduled expiry cleanup; do not
   upload to a board concurrently with its deletion.
 
@@ -243,18 +243,18 @@ Do not host a privileged application on either artifact origin.
 
 ## Decisions
 
-* [Expiry and labels](#api-and-file-rules): TTLs are fixed day counts, not
+- [Expiry and labels](#api-and-file-rules): TTLs are fixed day counts, not
   calendar months/years; labels count Unicode code points, not bytes.
-* [Literal paths](#api-and-file-rules): use the strict ASCII allowlist, without
+- [Literal paths](#api-and-file-rules): use the strict ASCII allowlist, without
   decoding encoded paths.
-* [URL origins](#url-configuration-and-later-custom-domains): public URLs default
+- [URL origins](#url-configuration-and-later-custom-domains): public URLs default
   to the request origin; private URLs require explicit `PRIVATE_BASE` in public
   environment vars.
-* [Upload buffering](#api-and-file-rules): file bodies are buffered, with a
+- [Upload buffering](#api-and-file-rules): file bodies are buffered, with a
   25 MiB input limit enforced during reading; this is not streaming to R2.
-* [Single-owner mutations](#api-and-file-rules): serialize writes and purges;
+- [Single-owner mutations](#api-and-file-rules): serialize writes and purges;
   distributed multiwriter coordination is not implemented.
-* [Active content](#headers-caches-and-active-content): per-board sandbox/origin
+- [Active content](#headers-caches-and-active-content): per-board sandbox/origin
   isolation is not built; use a separate browser/profile with no secrets.
 
 ## Development and automation
