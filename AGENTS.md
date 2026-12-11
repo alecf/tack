@@ -58,3 +58,10 @@ untrusted content: use an isolated browser with no secrets. Never commit
 screenshots; use one public board per PR and private boards for other artifacts.
 Keep changes surgical, update related docs, and validate with the existing
 targeted commands unless the task explicitly prohibits running them.
+
+## Before every pull request
+
+Before opening or updating any pull request, run `/code-review` on the change
+in a fresh subagent that has none of the authoring context, so the review is
+not anchored on the author's reasoning. Fix or explicitly answer every finding
+before the PR is opened or updated. This applies to every pull request, however small.
